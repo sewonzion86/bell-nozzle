@@ -37,7 +37,7 @@ I calculated the flow twice: with OpenFOAM, and with a small solver in C that wa
 | Parabola, same length | 1.658 | 1.656 | 0.1% |
 | Longer parabola | 1.691 | 1.691 | below 0.1% |
 
-On a grid with 2.25 times as many cells the solver in C changes by at most 0.2%, and OpenFOAM by at most 0.4%. The OpenFOAM values swing by about half a percent around the mean, so I give the mean of the second half of each run.
+On a grid with 2.25 times as many cells the thrust changes by at most 0.2% in both programs. The OpenFOAM values swing by about half a percent around the mean, so I give the mean of the second half of each run.
 
 ![Mach number on the axis and pressure on the wall from both programs](images/two_programs.png)
 
