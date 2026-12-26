@@ -10,7 +10,7 @@ THROAT, EXIT = 19.0, 117.43
 CHAMBER, CONE, BEND, INLET = 42.59, 30.0, 1.5 * THROAT, 25.0
 BELLS = {"short": (227.99, 41.0, 14.0), "long": (350.52, 30.0, 12.0)}
 SHAPES = ("drawn", "rounded", "short", "long")
-NAMES = {"drawn": "drawn by eye", "rounded": "same, round throat", "short": "parabola, same length", "long": "parabola, 350 mm"}
+NAMES = {"drawn": "drawn by eye", "rounded": "same bell, round throat", "short": "parabola, same length", "long": "parabola, 350 mm"}
 
 
 def parabola(length, start, end, n=201):

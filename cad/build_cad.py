@@ -10,6 +10,7 @@ sys.path.insert(0, str(HERE.parent))
 from contour import parts
 
 WALL = 1.5
+SHAPE = "short"
 
 
 def offset(line, distance):
@@ -19,7 +20,7 @@ def offset(line, distance):
 
 
 def build(name="bell-nozzle"):
-    p = parts("parabola")
+    p = parts(SHAPE)
     bell = p["bell"][::10]
     inner = [p["chamber"], np.array([p["chamber"][-1], p["throat"][0]]), p["throat"][::5], bell]
     chamber = p["chamber"] + [0, WALL]

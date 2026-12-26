@@ -75,7 +75,7 @@ if __name__ == "__main__":
         if o.save:
             np.savez_compressed(HERE / "results" / f"flow_{shape}.npz", **{k: v.astype("f4") for k, v in s.items() if k != "change"})
     if o.save:
-        with open(HERE / "results" / "own_solver.csv", "w", newline="") as f:
+        with open(HERE / "results" / "c_solver.csv", "w", newline="") as f:
             w = csv.DictWriter(f, rows[0])
             w.writeheader()
             w.writerows({k: f"{v:.5f}" if isinstance(v, float) else v for k, v in q.items()} for q in rows)
