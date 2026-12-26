@@ -13,12 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: drawn, shape: drawn, fine: "1", steps: "12000" }
-          - { name: rounded, shape: rounded, fine: "1", steps: "12000" }
-          - { name: short, shape: short, fine: "1", steps: "12000" }
-          - { name: long, shape: long, fine: "1", steps: "12000" }
-          - { name: drawn_fine, shape: drawn, fine: "1.5", steps: "18000" }
-          - { name: short_fine, shape: short, fine: "1.5", steps: "18000" }
+          - { name: drawn, shape: drawn, fine: "1", steps: "40000" }
+          - { name: rounded, shape: rounded, fine: "1", steps: "40000" }
+          - { name: short, shape: short, fine: "1", steps: "40000" }
+          - { name: long, shape: long, fine: "1", steps: "40000" }
+          - { name: drawn_fine, shape: drawn, fine: "1.5", steps: "60000" }
+          - { name: short_fine, shape: short, fine: "1.5", steps: "60000" }
     env:
       OMPI_MCA_rmaps_base_oversubscribe: "1"
     steps:
@@ -34,6 +34,10 @@ jobs:
       - name: Run ${{ matrix.name }}
         run: |
           time ./openfoam/run.sh ${{ matrix.name }} ${{ matrix.shape }} ${{ matrix.fine }} ${{ matrix.steps }} || { tail -n 40 openfoam/runs/${{ matrix.name }}/log.*; exit 1; }
+      - name: Compare with my own solver
+        run: |
+          python openfoam/compare.py ${{ matrix.name }} | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

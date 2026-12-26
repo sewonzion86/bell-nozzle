@@ -114,7 +114,7 @@ def write(name, shape, fine, steps):
     for folder in ("0", "constant", "system"):
         (case / folder).mkdir(parents=True)
     for path, text in FILES.items():
-        (case / path).write_text(TOP.format("dictionary", Path(path).name) + text.replace("STEPS", str(steps)).replace("EVERY", str(steps // 5)))
+        (case / path).write_text(TOP.format("dictionary", Path(path).name) + text.replace("STEPS", str(steps)).replace("EVERY", str(steps // 20)))
     (case / "system" / "blockMeshDict").write_text(mesh_file(shape, fine))
     end = {"outlet": "type zeroGradient;", "wall": "type zeroGradient;"}
     (case / "0" / "p").write_text(field("volScalarField", "p", "[1 -1 -2 0 0 0 0]", P0, {"inlet": f"type totalPressure; rho none; psi thermo:psi; gamma {GAMMA}; p0 uniform {P0:g}; value uniform {P0:g};", **end}))

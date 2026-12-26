@@ -50,7 +50,10 @@ def main(name):
     s = snapshot(case, times[-1], info)
     folder = HERE / "out"
     folder.mkdir(exist_ok=True)
-    result = {**info, **out[-1], "cells": int(s["pressure"].size), "change_in_thrust": abs(out[-1]["thrust_coefficient"] / out[-2]["thrust_coefficient"] - 1)}
+    late = out[len(out) // 2:]
+    mean = {k: float(np.mean([q[k] for q in late])) for k in late[0] if k != "step"}
+    swing = (max(q["thrust_coefficient"] for q in late) - min(q["thrust_coefficient"] for q in late)) / 2 / mean["thrust_coefficient"]
+    result = {**info, "cells": int(s["pressure"].size), **mean, "swing": float(swing)}
     (folder / f"{name}.json").write_text(json.dumps(result, indent=1))
     np.savez_compressed(folder / f"{name}.npz", **{k: v.astype("f4") for k, v in s.items()})
     pack = np.stack([mach_number(s), np.log10(s["pressure"])]).astype("<f2")
