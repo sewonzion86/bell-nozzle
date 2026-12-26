@@ -1,24 +1,24 @@
 name: OpenFOAM v1912
 on:
+  push:
+    paths: ["openfoam/**", "contour.py", "grid.py", "nozzle.py", "cad/*.csv", ".github/workflows/openfoam.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   nozzle:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: parabola_full, shape: parabola, back: "0", fine: "1", end: "0.004" }
-          - { name: parabola_full_fine, shape: parabola, back: "0", fine: "1.5", end: "0.004" }
-          - { name: cad_full, shape: cad, back: "0", fine: "1", end: "0.006" }
-          - { name: cad_full_fine, shape: cad, back: "0", fine: "1.5", end: "0.006" }
-          - { name: shock_40, shape: parabola, back: "0.40", fine: "1", end: "0.012" }
-          - { name: shock_20, shape: parabola, back: "0.20", fine: "1", end: "0.012" }
-          - { name: shock_10, shape: parabola, back: "0.10", fine: "1", end: "0.012" }
-          - { name: shock_05, shape: parabola, back: "0.05", fine: "1", end: "0.012" }
+          - { name: drawn, shape: drawn, fine: "1", steps: "12000" }
+          - { name: rounded, shape: rounded, fine: "1", steps: "12000" }
+          - { name: short, shape: short, fine: "1", steps: "12000" }
+          - { name: long, shape: long, fine: "1", steps: "12000" }
+          - { name: drawn_fine, shape: drawn, fine: "1.5", steps: "18000" }
+          - { name: short_fine, shape: short, fine: "1.5", steps: "18000" }
     env:
       OMPI_MCA_rmaps_base_oversubscribe: "1"
     steps:
@@ -33,7 +33,7 @@ jobs:
           pip install -q -r requirements.txt
       - name: Run ${{ matrix.name }}
         run: |
-          time ./openfoam/run.sh ${{ matrix.name }} ${{ matrix.shape }} ${{ matrix.back }} ${{ matrix.fine }} ${{ matrix.end }} || { tail -n 40 openfoam/runs/${{ matrix.name }}/log.*; exit 1; }
+          time ./openfoam/run.sh ${{ matrix.name }} ${{ matrix.shape }} ${{ matrix.fine }} ${{ matrix.steps }} || { tail -n 40 openfoam/runs/${{ matrix.name }}/log.*; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,10 +1,9 @@
 import argparse
 import math
 
-import numpy as np
 from scipy.optimize import brentq
 
-from contour import EXIT, THROAT, parabola
+from contour import EXIT, THROAT
 
 GAMMA, R = 1.4, 287.0
 
@@ -71,37 +70,19 @@ def mass_flow(p0, t0, throat_area):
     return p0 * throat_area * math.sqrt(GAMMA / R / t0) * (2 / (GAMMA + 1)) ** ((GAMMA + 1) / 2 / (GAMMA - 1))
 
 
-def state(ratio, supersonic, total=1.0):
-    m = mach(ratio, supersonic)
-    return m, total * pressure_ratio(m), temperature_ratio(m)
-
-
-def along(x, r, throat_x, back=None):
-    exit_ratio = (r[-1] / THROAT) ** 2
-    _, at = describe(back, exit_ratio) if back else (None, None)
-    total = shock(mach(at, True))[2] if at else 1.0
-    rows = []
-    for xi, ri in zip(x, r):
-        ratio = max((ri / THROAT) ** 2, 1.0)
-        if xi <= throat_x:
-            rows.append(state(ratio, False))
-        elif at and ratio > at:
-            rows.append(state(ratio * total, False, total))
-        else:
-            rows.append(state(ratio, True))
-    return np.array(rows).T
+def separation_limit(exit_ratio, share=0.4):
+    return pressure_ratio(mach(exit_ratio, True)) / share
 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description="What a nozzle does at a given back pressure")
-    a.add_argument("back", type=float, nargs="*", default=[0.9999, 0.40, 0.20, 0.10, 0.05, 0.01, 0.001], help="back pressure divided by the total pressure")
+    a.add_argument("back", type=float, nargs="*", default=[0.9999, 0.40, 0.10, 0.01, 0.001, 0.0001], help="back pressure divided by the total pressure")
     a.add_argument("--area", type=float, default=(EXIT / THROAT) ** 2, help="exit area divided by throat area")
     o = a.parse_args()
     edge = limits(o.area)
-    print(f"area ratio {o.area:.2f}, exit Mach number {mach(o.area, True):.2f}, vacuum thrust coefficient {thrust_coefficient(o.area):.4f}")
+    print(f"area ratio {o.area:.2f}, exit Mach number {mach(o.area, True):.2f}, thrust coefficient in vacuum {thrust_coefficient(o.area):.4f}")
     print(f"throat reaches Mach 1 below {edge['choked']:.5f}, shock at the exit at {edge['shock_at_exit']:.4f}, design pressure {edge['design']:.6f}")
-    bell = parabola(2001)
+    print(f"the flow is likely to leave the wall above {separation_limit(o.area):.5f}")
     for b in o.back:
         text, at = describe(b, o.area)
-        where = f", area ratio {at:.1f}, Mach {mach(at, True):.2f} before the shock" + (f", {np.interp(math.sqrt(at) * THROAT, bell[:, 1], bell[:, 0]):.0f} mm behind the throat" if abs(o.area - (EXIT / THROAT) ** 2) < 0.01 else "") if at else ""
-        print(f"  {b:<8g} {text}{where}")
+        print(f"  {b:<8g} {text}" + (f", at {at:.1f} times the throat area, Mach {mach(at, True):.2f}" if at else ""))

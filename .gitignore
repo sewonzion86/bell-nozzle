@@ -2,3 +2,4 @@ __pycache__/
 .pytest_cache/
 openfoam/runs/
 openfoam/out/
+solver/nozzle2d
