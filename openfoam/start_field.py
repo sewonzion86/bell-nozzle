@@ -12,12 +12,28 @@ from make_case import P0, T0
 from nozzle import GAMMA, R, along
 
 
+def listing(path):
+    text = path.read_text()
+    text = text[text.index("// * * *"):] if "// * * *" in text else text
+    n = re.search(r"\n(\d+)\s*\n?\(", text)
+    return int(n.group(1)), text[n.end():]
+
+
 def centres(case):
-    text = (case / "0" / "C").read_text()
-    body = text[text.index("internalField"):]
-    n = int(re.search(r"\n(\d+)\n\(", body).group(1))
-    rows = re.findall(r"\(([-+0-9.eE]+) ([-+0-9.eE]+) ([-+0-9.eE]+)\)", body)[:n]
-    return np.array(rows, float)
+    mesh = case / "constant" / "polyMesh"
+    n, body = listing(mesh / "points")
+    points = np.array(re.findall(r"\(([-+0-9.eE]+) ([-+0-9.eE]+) ([-+0-9.eE]+)\)", body)[:n], float)
+    n, body = listing(mesh / "faces")
+    faces = [np.array(f.split(), int) for f in re.findall(r"\d+\(([0-9 ]+)\)", body)[:n]]
+    pairs = []
+    for name in ("owner", "neighbour"):
+        n, body = listing(mesh / name)
+        cells = np.array(body[:body.index(")")].split()[:n], int)
+        for c, f in zip(cells, faces):
+            pairs.append(np.c_[np.full(len(f), c), f])
+    pairs = np.unique(np.vstack(pairs), axis=0)
+    count = np.bincount(pairs[:, 0])
+    return np.array([np.bincount(pairs[:, 0], points[pairs[:, 1], k]) / count for k in range(3)]).T
 
 
 def replace(path, kind, lines):

@@ -59,7 +59,7 @@ def mesh_file(blocks, axis, rows):
         for node, sign in ((b, -1), (f, 1)):
             inner = block["wall"][1:-1]
             if len(inner):
-                line = " ".join(f"({x:.6f} {r * math.cos(HALF):.6f} {sign * r * math.sin(HALF):.6f})" for x, r in inner)
+                line = " ".join(f"({x:.10f} {r * math.cos(HALF):.10f} {sign * r * math.sin(HALF):.10f})" for x, r in inner)
                 edges.append(f"    polyLine {node(i)} {node(j)} ({line})")
         faces["wall"].append((b(i), f(i), f(j), b(j)))
         faces["back"].append((a(i), b(i), b(j), a(j)))
@@ -70,7 +70,7 @@ def mesh_file(blocks, axis, rows):
     faces["outlet"].append((a(last), b(last), f(last), a(last)))
     kind = {"inlet": "patch", "outlet": "patch", "wall": "wall", "back": "wedge", "front": "wedge", "axis": "empty"}
     patches = "\n".join(f"    {k}\n    {{\n        type {kind[k]};\n        faces\n        (\n" + "\n".join("            (%d %d %d %d)" % q for q in v) + "\n        );\n    }" for k, v in faces.items())
-    vertices = "\n".join("    (%.8f %.8f %.8f)" % p for p in points)
+    vertices = "\n".join("    (%.10f %.10f %.10f)" % p for p in points)
     return TOP.format("dictionary", "blockMeshDict") + f"convertToMeters 0.001;\nvertices\n(\n{vertices}\n);\nblocks\n(\n" + "\n".join(cells) + "\n);\nedges\n(\n" + "\n".join(edges) + f"\n);\nboundary\n(\n{patches}\n);\nmergePatchPairs ();\n"
 
 
@@ -136,7 +136,7 @@ writeControl adjustableRunTime;
 writeInterval {end / 5:g};
 purgeWrite 0;
 writeFormat ascii;
-writePrecision 9;
+writePrecision 12;
 timeFormat general;
 timePrecision 8;
 runTimeModifiable no;
