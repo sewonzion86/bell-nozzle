@@ -9,7 +9,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from contour import radius
 from make_case import P0, T0
-from nozzle import GAMMA, R, along
+from nozzle import GAMMA, R, along, pressure_ratio, temperature_ratio
+
+FASTEST = 3.0
 
 
 def listing(path):
@@ -45,16 +47,22 @@ def replace(path, kind, lines):
 def main(name):
     case = HERE / "runs" / name
     info = json.loads((case / "case.json").read_text())
-    x = 1000 * centres(case)[:, 0]
+    c = 1000 * centres(case)
+    x, height = c[:, 0], np.hypot(c[:, 1], c[:, 2])
     grid = np.linspace(x.min() - 1, x.max() + 1, 4000)
     r = np.maximum(radius(info["shape"], grid), 19.0)
     throat = 0.0
     m, p, t = along(grid, r, throat, info["back"] or None)
+    m = np.minimum(m, FASTEST)
+    if not info["back"]:
+        p, t = pressure_ratio(m), temperature_ratio(m)
+    slope = np.arctan(np.interp(x, grid, np.gradient(r, grid)))
+    turn = slope * height / np.interp(x, grid, r)
     temperature = T0 * np.interp(x, grid, t)
     speed = np.interp(x, grid, m) * np.sqrt(GAMMA * R * temperature)
     replace(case / "0" / "p", "scalar", ["%.6g" % v for v in P0 * np.interp(x, grid, p)])
     replace(case / "0" / "T", "scalar", ["%.6g" % v for v in temperature])
-    replace(case / "0" / "U", "vector", ["(%.6g 0 0)" % v for v in speed])
+    replace(case / "0" / "U", "vector", ["(%.6g %.6g 0)" % v for v in zip(speed * np.cos(turn), speed * np.sin(turn))])
     print(f"start field written for {len(x)} cells")
 
 

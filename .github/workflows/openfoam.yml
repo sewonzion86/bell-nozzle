@@ -1,7 +1,5 @@
 name: OpenFOAM v1912
 on:
-  push:
-    paths: ["openfoam/**", "contour.py", "nozzle.py", "cad/*.csv", ".github/workflows/openfoam.yml"]
   workflow_dispatch:
 permissions:
   contents: read
